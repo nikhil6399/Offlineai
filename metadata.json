@@ -1,0 +1,6 @@
+{
+  "name": "Vani",
+  "description": "Ultra-lightweight offline Hinglish voice assistant with auto-RAM model selection, Hugging Face downloads, JSON intent engine, and real Android device integration.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
