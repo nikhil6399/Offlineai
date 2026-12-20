@@ -178,7 +178,7 @@ class VaniViewModel(application: Application) : AndroidViewModel(application) {
                         emitSnackbar("Listening stopped — auto-restart off. Tap Start to resume.")
                     }
                     is WakeWordEvent.VoiceResumeCommand -> {
-                        emitSnackbar("Voice command: \"Hello TARA\" hands-free listening resumed!")
+                        emitSnackbar("Voice command: \"Hello VANI\" hands-free listening resumed!")
                     }
                     is WakeWordEvent.Error -> {
                         emitSnackbar(event.message)
@@ -195,7 +195,7 @@ class VaniViewModel(application: Application) : AndroidViewModel(application) {
         _wakeActivatedNavSignal.tryEmit(Unit)
 
         val result = CommandExecutionResult(
-            parsed = intentEngine.parse("hello tara"),
+            parsed = intentEngine.parse("hello vani"),
             replyText = greeting,
             status = ExecutionStatus.EXECUTED,
             actionTakenLabel = "Hands-Free Active",
@@ -341,7 +341,7 @@ class VaniViewModel(application: Application) : AndroidViewModel(application) {
         } else {
             TaraWakeWordService.start(app, settings.value.wakeWordSensitivity)
         }
-        emitSnackbar("Hands-free listening resumed for \"Hello TARA\".")
+        emitSnackbar("Hands-free listening resumed for \"Hello VANI\".")
     }
 
     fun updateWakeWordSensitivity(value: Float) {
@@ -539,7 +539,7 @@ class VaniViewModel(application: Application) : AndroidViewModel(application) {
                     parsed = parsed,
                     replyText = "जी, बताइए!",
                     status = ExecutionStatus.EXECUTED,
-                    actionTakenLabel = "Hello TARA",
+                    actionTakenLabel = "Hello VANI",
                     latencyMs = (System.currentTimeMillis() - startMs).coerceAtLeast(1L),
                 )
             }
