@@ -51,16 +51,16 @@ class OfflineBrainAndPhoneticTest {
         assertTrue(r2.correctedText.contains("youtube", ignoreCase = true))
         assertTrue(r2.correctedText.contains("brightness", ignoreCase = true))
 
-        val r3 = PhoneticNormalizer.correct("hello tarah")
-        assertEquals("hello tara", r3.correctedText.lowercase())
+        val r3 = PhoneticNormalizer.correct("hello vanih")
+        assertEquals("hello vani", r3.correctedText.lowercase())
     }
 
     @Test
     fun wakeWordMatcher_acceptsMisheardPhrases() {
         val matcher = WakeWordPhraseMatcher()
-        assertEquals(PhraseMatchType.WAKE_WORD, matcher.classify("hello tarah"))
-        assertEquals(PhraseMatchType.WAKE_WORD, matcher.classify("helo tera"))
-        assertEquals(PhraseMatchType.WAKE_WORD, matcher.classify("hellow taara"))
+        assertEquals(PhraseMatchType.WAKE_WORD, matcher.classify("hello vanih"))
+        assertEquals(PhraseMatchType.WAKE_WORD, matcher.classify("helo vani"))
+        assertEquals(PhraseMatchType.WAKE_WORD, matcher.classify("hellow vani"))
     }
 
     @Test
