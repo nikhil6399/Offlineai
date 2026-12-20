@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.core.VoiceState
 import kotlin.math.PI
+import kotlin.math.cos
 import kotlin.math.sin
 
 @Composable
@@ -150,6 +151,40 @@ fun VoiceOrbButton(
                 radius = maxRadius,
                 center = center,
             )
+
+            // Bright neon acoustic halo ring
+            val neonCyan = Color(0xFF35E8FF)
+            val neonViolet = Color(0xFFB388FF)
+            val activeGlow = if (voiceState == VoiceState.IDLE) 0.48f else 0.96f
+            drawCircle(
+                color = neonCyan.copy(alpha = activeGlow * (0.55f + pulse * 0.35f)),
+                radius = maxRadius * 0.91f,
+                center = center,
+                style = Stroke(width = (2.4f + animatedRms * 1.8f).dp.toPx()),
+            )
+            drawCircle(
+                color = neonViolet.copy(alpha = activeGlow * 0.34f),
+                radius = maxRadius * 0.84f,
+                center = center,
+                style = Stroke(width = 1.2.dp.toPx()),
+            )
+
+            // Orbiting audio dots react to voice activity
+            val dotOrbit = maxRadius * 0.91f
+            for (i in 0 until 10) {
+                val angle = (rotation * (if (voiceState == VoiceState.THINKING) 1.4f else 1f) + i * 36f) * (PI / 180f)
+                val wave = (sin(pulse * 2f * PI + i * 0.8f) + 1f) / 2f
+                val dotRadius = (2.0f + wave.toFloat() * (1.8f + animatedRms * 1.6f)).dp.toPx()
+                val dotCenter = Offset(
+                    x = center.x + cos(angle).toFloat() * dotOrbit,
+                    y = center.y + sin(angle).toFloat() * dotOrbit,
+                )
+                drawCircle(
+                    color = if (i % 2 == 0) neonCyan.copy(alpha = activeGlow) else neonViolet.copy(alpha = activeGlow * 0.9f),
+                    radius = dotRadius,
+                    center = dotCenter,
+                )
+            }
 
             // Expanding wave rings
             val ringCount = if (voiceState == VoiceState.IDLE) 2 else 3
