@@ -106,12 +106,6 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.TextButton
 import java.util.Locale
 
-private data class QuickChip(
-    val label: String,
-    val command: String,
-    val icon: ImageVector,
-)
-
 @Composable
 fun VoiceHomeScreen(
     hardware: DeviceHardwareSnapshot,
@@ -142,26 +136,6 @@ fun VoiceHomeScreen(
     onAlwaysOnVoiceModeChange: (Boolean) -> Unit = {},
 ) {
     var inputText by remember { mutableStateOf("") }
-    val quickChips = remember {
-        listOf(
-            QuickChip("Spotify Play", "Spotify par arijit singh play karo", Icons.Rounded.MusicNote),
-            QuickChip("Pause Video", "pause video", Icons.Rounded.Pause),
-            QuickChip("Dial 100", "dial 100", Icons.Rounded.Call),
-            QuickChip("Torch + Alarm", "toch on karo aur 7 baje alram lagao", Icons.Rounded.AutoFixHigh),
-            QuickChip("5 km → miles", "5 km in miles", Icons.Rounded.Psychology),
-            QuickChip("Torch on", "Bhaiya zara torch on karna", Icons.Rounded.FlashlightOn),
-            QuickChip("7 AM Alarm", "Neend aa rahi hai subah 7 baje alarm lagao", Icons.Rounded.Alarm),
-            QuickChip("Dim 20%", "Battery kam hai brightness ghatao", Icons.Rounded.BrightnessMedium),
-            QuickChip("YouTube", "YouTube kholo", Icons.Rounded.PlayArrow),
-            QuickChip("Timer 5m", "5 minute ka timer lagao", Icons.Rounded.Timer),
-            QuickChip("Night Mode", "Night mode on karo", Icons.Rounded.DarkMode),
-            QuickChip("Battery?", "Battery kitni hai?", Icons.Rounded.BatteryChargingFull),
-            QuickChip("RAM Check", "Phone mein kitni RAM hai?", Icons.Rounded.Memory),
-            QuickChip("Stop Listen", "stop listening", Icons.Rounded.Pause),
-            QuickChip("Resume Listen", "resume listening", Icons.Rounded.PlayArrow),
-        )
-    }
-
     val sendInput = {
         val cmd = inputText.trim()
         if (cmd.isNotEmpty()) {
@@ -734,68 +708,6 @@ fun VoiceHomeScreen(
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text("System Brightness Permission Allow Karein")
                             }
-                        }
-                    }
-                }
-            }
-
-            // Starter hint card when no command yet
-            if (lastResult == null) {
-                item {
-                    VaniCard(containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
-                        Text(
-                            text = "Try natural Hinglish commands",
-                            style = MaterialTheme.typography.titleSmall,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                        Spacer(modifier = Modifier.height(6.dp))
-                        Text(
-                            text = "• \"Bhaiya zara torch on karna\"\n• \"Battery kam hai brightness ghatao\"\n• \"Neend aa rahi hai 7 baje alarm lagao\"\n• \"YouTube kholo\"  •  \"5 minute ka timer\"",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Spacer(modifier = Modifier.height(10.dp))
-                        JsonPayloadBadge(json = """{"cmd":"ALARM","time":"07:00"}""")
-                    }
-                }
-            }
-
-            // Quick Hinglish Command Chips
-            item {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text = "Instant Commands",
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        quickChips.forEach { chip ->
-                            AssistChip(
-                                onClick = { onSubmitCommand(chip.command, "CHIP") },
-                                label = { Text(chip.label, style = MaterialTheme.typography.labelLarge) },
-                                leadingIcon = {
-                                    Icon(
-                                        imageVector = chip.icon,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(18.dp),
-                                        tint = MaterialTheme.colorScheme.primary,
-                                    )
-                                },
-                                shape = RoundedCornerShape(14.dp),
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                                colors = AssistChipDefaults.assistChipColors(
-                                    containerColor = MaterialTheme.colorScheme.surface,
-                                    labelColor = MaterialTheme.colorScheme.onSurface,
-                                ),
-                                modifier = Modifier
-                                    .height(48.dp)
-                                    .testTag("quick_chip_${chip.label.lowercase().replace(" ", "_")}"),
-                            )
                         }
                     }
                 }
