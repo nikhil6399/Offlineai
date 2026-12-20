@@ -21,18 +21,18 @@ class WakeWordPhraseMatcher(
     private var lastControlTriggerMs: Long = 0L
 
     private val wakePhrases = listOf(
-        "hello tara",
-        "hello tara ji",
-        "helo tara",
-        "hallo tara",
-        "hey tara",
-        "hi tara",
-        "hello tarah",
+        "hello vani",
+        "hello vani ji",
+        "helo vani",
+        "hallo vani",
+        "hey vani",
+        "hi vani",
+        "hello vanih",
         "hello terra",
-        "हेलो तारा",
-        "हेल्लो तारा",
-        "हैलो तारा",
-        "तारा सुनो",
+        "हेलो वानी",
+        "हेल्लो वानी",
+        "हैलो वानी",
+        "वानी सुनो",
     )
 
     private val stopPhrases = listOf(
@@ -44,12 +44,12 @@ class WakeWordPhraseMatcher(
         "listening band karo",
         "suno band karo",
         "sunna band karo",
-        "hello tara band karo",
+        "hello vani band karo",
         "voice mode band karo",
         "voice mode off",
         "stop voice mode",
         "always on band karo",
-        "tara chup ho jao",
+        "vani chup ho jao",
         "सुनना बंद करो",
         "लिसनिंग बंद करो",
         "वॉइस मोड बंद करो",
@@ -65,7 +65,7 @@ class WakeWordPhraseMatcher(
         "voice mode chalu karo",
         "suno chalu karo",
         "sunna chalu karo",
-        "hello tara chalu karo",
+        "hello vani chalu karo",
         "सुनना चालू करो",
         "लिसनिंग चालू करो",
         "वॉइस मोड चालू करो",
@@ -84,7 +84,7 @@ class WakeWordPhraseMatcher(
         if (resumePhrases.any { normalized.contains(it) }) return PhraseMatchType.RESUME_LISTENING
         if (wakePhrases.any { normalized.contains(it) }) return PhraseMatchType.WAKE_WORD
 
-        // Phonetic/fuzzy fallback for STT mishearings like "helo tarah", "hellow tera", "halo tara"
+        // Phonetic/fuzzy fallback for STT mishearings like "helo vanih", "hellow tera", "halo vani"
         val corrected = com.example.core.PhoneticNormalizer.correct(normalized).correctedText
             .lowercase(Locale.ROOT)
         if (corrected != normalized) {
@@ -117,10 +117,10 @@ class WakeWordPhraseMatcher(
 
     companion object {
         const val VOSK_GRAMMAR_JSON = """[
-            "hello tara",
-            "hello tara ji",
-            "hey tara",
-            "hi tara",
+            "hello vani",
+            "hello vani ji",
+            "hey vani",
+            "hi vani",
             "hello terra",
             "stop listening",
             "pause listening",
