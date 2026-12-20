@@ -116,7 +116,16 @@ class HinglishIntentEngine {
         } else {
             null
         }
-        val lower = normalizeHinglishNumbers(correction.correctedText.lowercase(Locale.ROOT))
+        // Strip a leading wake phrase before matching the remaining command.
+        // Keep cleaned unchanged so wake-word-only utterances still greet.
+        val commandText = correction.correctedText
+            .replace(
+                Regex("""^\s*(?:hello|helo|hallo|hey|hi)\s+vani(?:\s+ji)?[,:.!?\s-]*""", RegexOption.IGNORE_CASE),
+                "",
+            )
+            .replace(Regex("""^\s*(?:हेलो|हैलो)\s*वानी(?:\s*जी)?[,:.!?\s-]*"""), "")
+            .trim()
+        val lower = normalizeHinglishNumbers(commandText.lowercase(Locale.ROOT))
 
         val rawIntent = parseInternal(
             cleaned = cleaned,
@@ -285,9 +294,10 @@ class HinglishIntentEngine {
         }
 
         // 4c) YouTube Play / Search ("YouTube par arijit singh chalao", "play lo-fi music")
-        if (containsAny(lower, "youtube par", "youtube pe", "on youtube", "song chalao", "gaana chalao", "music play", "play song", "video chalao", "play video")) {
+        if (containsAny(lower, "youtube par", "youtube pe", "youtube पर", "youtube पे", "on youtube", "song chalao", "gaana chalao", "गाना चलाओ", "गाना चला दो", "गाना बजाओ", "music play", "play song", "video chalao", "play video")) {
             val query = lower
-                .replace(Regex("""\b(youtube par|youtube pe|on youtube|youtube|chalao|chala do|lagao|laga do|play|baja do|bajao|search|dekho|sunao|song|songs|gaana|video|videos|par|pe|mein)\b"""), " ")
+                .replace(Regex("""\b(youtube par|youtube pe|on youtube|youtube|chalao|chala do|lagao|laga do|play|baja do|bajao|search|dekho|sunao|song|songs|gaana|video|videos|par|pe|mein|ka|ki|ke)\b"""), " ")
+                .replace(Regex("""(?:पर|पे|का|की|के|गाना|गाने|वीडियो|चलाओ|चला\s*दो|बजाओ)"""), " ")
                 .replace(Regex("""\s+"""), " ")
                 .trim()
                 .ifBlank { "trending hindi songs" }
@@ -532,7 +542,7 @@ class HinglishIntentEngine {
 
         // 18) Warm conversational Hinglish replies (offline!)
         val chatReply = when {
-            containsAny(lower, "namaste", "hello", "hi", "hey", "hii", "नमस्ते", "हेलो") ->
+            lower.trim().matches(Regex("""(?:hello|helo|hallo|hi|hey|hii|namaste|नमस्ते|हेलो|हैलो)(?:\s+ji)?[.!?]*""")) ->
                 "Namaste! Main aapki voice assistant hoon. Torch, alarm, timer, math, YouTube, Maps ya koi app kholne ke liye boliye."
             containsAny(lower, "kaise ho", "kaisi ho", "how are you", "kya haal", "कैसी हो") ->
                 "Main bilkul mast aur ready hoon! Bataiye, kya kaam karun?"
