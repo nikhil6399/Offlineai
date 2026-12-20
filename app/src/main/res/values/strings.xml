@@ -25,18 +25,18 @@
     <string name="cd_delete_model">Delete downloaded model</string>
     <string name="cd_clear_history">Clear history</string>
     <string name="cd_app_logo">Vani offline assistant logo</string>
-    <string name="wake_word_phrase">Hello TARA</string>
+    <string name="wake_word_phrase">Hello VANI</string>
     <string name="wake_word_greeting">जी, बताइए!</string>
-    <string name="wake_word_channel_name">TARA Wake-Word Listening</string>
-    <string name="wake_word_channel_desc">Persistent offline notification shown while listening for Hello TARA</string>
-    <string name="wake_word_notif_title">TARA Hands-Free Assistant</string>
-    <string name="wake_word_notif_text_vosk">Offline Vosk active — say \"Hello TARA\" (no audio uploaded)</string>
-    <string name="wake_word_notif_text_dsp">Offline wake-word active — say \"Hello TARA\" (no audio uploaded)</string>
+    <string name="wake_word_channel_name">VANI Wake-Word Listening</string>
+    <string name="wake_word_channel_desc">Persistent offline notification shown while listening for Hello VANI</string>
+    <string name="wake_word_notif_title">VANI Hands-Free Assistant</string>
+    <string name="wake_word_notif_text_vosk">Offline Vosk active — say \"Hello VANI\" (no audio uploaded)</string>
+    <string name="wake_word_notif_text_dsp">Offline wake-word active — say \"Hello VANI\" (no audio uploaded)</string>
     <string name="wake_word_notif_paused">Listening paused — tap Resume or say \"resume listening\"</string>
     <string name="wake_word_notif_conversation">In conversation — speak naturally anytime</string>
-    <string name="wake_word_notif_speaking">TARA speaking — mic muted for echo safety</string>
+    <string name="wake_word_notif_speaking">VANI speaking — mic muted for echo safety</string>
     <string name="wake_word_action_stop">Stop Listening</string>
     <string name="wake_word_action_pause">Pause</string>
     <string name="wake_word_action_resume">Resume</string>
-    <string name="cd_wake_word_toggle">Toggle Hello TARA hands-free listening</string>
+    <string name="cd_wake_word_toggle">Toggle Hello VANI hands-free listening</string>
 </resources>
