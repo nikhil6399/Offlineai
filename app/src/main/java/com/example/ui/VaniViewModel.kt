@@ -46,7 +46,12 @@ class VaniViewModel(application: Application) : AndroidViewModel(application) {
     private val brainTrainer = app.brainTrainer
     private val controller = app.deviceController
     private val downloader = app.downloadManager
-    private val aiRepository: com.example.core.AiRepository = com.example.core.OfflinePlaceholderAiRepository()
+    private val aiRepository: com.example.core.AiRepository = com.example.core.LlamaOfflineAiRepository(downloader.modelsDir) {
+        val selectedId = settings.value.selectedLlmId.ifBlank { ModelCatalogDefaults.ID_LLM_SMOLLM2 }
+        ModelCatalogDefaults.defaultAssets()
+            .firstOrNull { it.id == selectedId && it.componentType == "LLM" }
+            ?.let { java.io.File(downloader.modelsDir, it.fileName) }
+    }
 
     private var shouldResumeWakeWordAfterTurn = false
 
