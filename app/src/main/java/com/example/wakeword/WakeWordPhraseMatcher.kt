@@ -121,7 +121,7 @@ class WakeWordPhraseMatcher(
             "hello vani ji",
             "hey vani",
             "hi vani",
-            "hello terra",
+            "hello vani",
             "stop listening",
             "pause listening",
             "resume listening",

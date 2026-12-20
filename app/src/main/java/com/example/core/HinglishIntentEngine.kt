@@ -145,30 +145,30 @@ class HinglishIntentEngine {
         batteryPercent: Int,
         brainPredictor: ((correctedText: String, rawText: String, userTaughtOnly: Boolean) -> BrainPrediction?)?,
     ): ParsedIntent {
-        // 0) Wake-word control commands ("stop listening", "resume listening", "Hello TARA")
+        // 0) Wake-word control commands ("stop listening", "resume listening", "Hello VANI")
         when (wakeMatcher.classify(cleaned)) {
             PhraseMatchType.STOP_LISTENING -> {
                 return buildIntent(
                     cmd = "WAKEWORD_STOP",
                     params = mapOf("state" to "paused"),
-                    reply = "Theek hai, background \"Hello TARA\" listening rok di hai. Dobara start karne ke liye resume boliye ya button tap kijiye.",
+                    reply = "Theek hai, background \"Hello VANI\" listening rok di hai. Dobara start karne ke liye resume boliye ya button tap kijiye.",
                 )
             }
             PhraseMatchType.RESUME_LISTENING -> {
                 return buildIntent(
                     cmd = "WAKEWORD_RESUME",
                     params = mapOf("state" to "listening"),
-                    reply = "Wake-word listening phir se chalu kar di hai! \"Hello TARA\" boliye.",
+                    reply = "Wake-word listening phir se chalu kar di hai! \"Hello VANI\" boliye.",
                 )
             }
             PhraseMatchType.WAKE_WORD -> {
                 val stripped = lower
-                    .replace(Regex("(hello tara ji|hello tara|hey tara|hi tara|helo tara|hallo tara|हेलो तारा|हैलो तारा)"), "")
+                    .replace(Regex("(hello vani ji|hello vani|hey vani|hi vani|helo vani|hallo vani|हेलो वानी|हैलो वानी)"), "")
                     .trim()
                 if (stripped.isEmpty()) {
                     return buildIntent(
                         cmd = "WAKEWORD_GREET",
-                        params = mapOf("phrase" to "Hello TARA"),
+                        params = mapOf("phrase" to "Hello VANI"),
                         reply = "जी, बताइए!",
                     )
                 }
@@ -537,7 +537,7 @@ class HinglishIntentEngine {
             containsAny(lower, "kaise ho", "kaisi ho", "how are you", "kya haal", "कैसी हो") ->
                 "Main bilkul mast aur ready hoon! Bataiye, kya kaam karun?"
             containsAny(lower, "shukriya", "thank", "dhanyavad", "thanks", "धन्यवाद", "शुक्रिया") ->
-                "Koi baat nahi ji! Zarurat ho toh bas \"Hello TARA\" boliye ya mic dabaiye."
+                "Koi baat nahi ji! Zarurat ho toh bas \"Hello VANI\" boliye ya mic dabaiye."
             containsAny(lower, "tum kaun", "kaun ho", "who are you", "tera naam", "aapka naam") ->
                 "Main offline Hinglish voice assistant hoon — local commands aur smart wake-word ke saath kaam karti hoon."
             containsAny(lower, "joke", "chutkula", "hasa do") ->

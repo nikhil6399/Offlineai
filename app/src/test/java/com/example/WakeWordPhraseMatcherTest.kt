@@ -16,10 +16,10 @@ class WakeWordPhraseMatcherTest {
     @Test
     fun matchesHelloTaraAndVariants() {
         val matcher = WakeWordPhraseMatcher(cooldownMs = 3500L)
-        assertEquals(PhraseMatchType.WAKE_WORD, matcher.classify("Hello TARA"))
-        assertEquals(PhraseMatchType.WAKE_WORD, matcher.classify("hello tara ji"))
-        assertEquals(PhraseMatchType.WAKE_WORD, matcher.classify("hey tara"))
-        assertEquals(PhraseMatchType.WAKE_WORD, matcher.classify("हेलो तारा"))
+        assertEquals(PhraseMatchType.WAKE_WORD, matcher.classify("Hello VANI"))
+        assertEquals(PhraseMatchType.WAKE_WORD, matcher.classify("hello vani ji"))
+        assertEquals(PhraseMatchType.WAKE_WORD, matcher.classify("hey vani"))
+        assertEquals(PhraseMatchType.WAKE_WORD, matcher.classify("हेलो वानी"))
         assertEquals(PhraseMatchType.NONE, matcher.classify("[unk]"))
         assertEquals(PhraseMatchType.NONE, matcher.classify("good morning friend"))
     }
@@ -45,7 +45,7 @@ class WakeWordPhraseMatcherTest {
     @Test
     fun intentEngineReturnsHindiGreetingForHelloTara() {
         val engine = HinglishIntentEngine()
-        val parsed = engine.parse("Hello TARA")
+        val parsed = engine.parse("Hello VANI")
         assertEquals("WAKEWORD_GREET", parsed.cmd)
         assertEquals("जी, बताइए!", parsed.replyHint)
     }
