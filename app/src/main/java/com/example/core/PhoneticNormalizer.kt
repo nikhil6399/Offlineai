@@ -22,7 +22,7 @@ object PhoneticNormalizer {
 
     private val canonicalVocabulary: Set<String> = setOf(
         // Wake word & control
-        "hello", "tara", "stop", "resume", "listening", "pause", "mute", "unmute",
+        "hello", "vani", "stop", "resume", "listening", "pause", "mute", "unmute",
         // Hardware & actions
         "torch", "flashlight", "brightness", "volume", "alarm", "timer", "countdown",
         "battery", "charging", "storage", "memory", "camera", "gallery", "photos",
@@ -63,7 +63,7 @@ object PhoneticNormalizer {
         "setings" to "settings", "seting" to "settings", "sating" to "settings",
         "vibrat" to "vibrate", "vaibret" to "vibrate",
         "sailent" to "silent", "silnt" to "silent",
-        "tarah" to "tara", "tera" to "tara", "taara" to "tara", "helo" to "hello", "hallo" to "hello",
+        "tarah" to "vani", "tera" to "vani", "taara" to "vani", "terra" to "vani", "vanih" to "vani", "hellow" to "hello", "helo" to "hello", "hallo" to "hello",
         "kholu" to "kholo", "kolo" to "kholo", "bje" to "baje", "minit" to "minute", "mint" to "minute",
     )
 
