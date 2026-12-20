@@ -15,13 +15,13 @@ import kotlin.math.log10
 import kotlin.math.sqrt
 
 /**
- * Single-stream 100% local offline audio engine for seamless hands-free "Hello TARA".
+ * Single-stream 100% local offline audio engine for seamless hands-free "Hello VANI".
  *
  * - Keeps ONE AudioRecord open across wake-word detection AND continuous conversation
  *   when Vosk is installed: zero mic ON/OFF toggling, zero beeps, zero mic conflicts.
  * - Uses SpeechEndpointDetector (VAD) for real onset debounce, click rejection, and
  *   trailing-silence end-of-speech detection.
- * - Uses an echo gate while TARA speaks so her own TTS voice never triggers commands.
+ * - Uses an echo gate while VANI speaks so her own TTS voice never triggers commands.
  * - When Vosk is not downloaded (Acoustic DSP fallback), cleanly stops & releases
  *   AudioRecord during external SpeechRecognizer handoff so two mic holders never clash.
  */
@@ -103,7 +103,7 @@ class WakeWordDetector(
 
         workerThread = Thread({
             runLoop()
-        }, "tara-single-stream-audio").apply {
+        }, "vani-single-stream-audio").apply {
             priority = Thread.NORM_PRIORITY + 1
             start()
         }
