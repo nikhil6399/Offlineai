@@ -47,7 +47,7 @@ class LlamaOfflineAiRepository(
                     )
                 }
 
-                val model = if (loadedModel?.isLoaded == true && loadedPath == modelFile.absolutePath) {
+                val model = if (loadedModel != null && loadedPath == modelFile.absolutePath) {
                     loadedModel!!
                 } else {
                     loadedModel?.let(Llama::releaseModel)
@@ -58,10 +58,6 @@ class LlamaOfflineAiRepository(
                         config = LlamaConfig(
                             contextSize = 1024,
                             threads = 2,
-                            gpuLayers = 0,
-                            temperature = 0.65f,
-                            topP = 0.9f,
-                            topK = 40,
                         ),
                     ).also {
                         loadedModel = it
