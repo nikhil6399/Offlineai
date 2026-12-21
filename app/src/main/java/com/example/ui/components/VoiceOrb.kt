@@ -20,12 +20,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.GraphicEq
-import androidx.compose.material.icons.rounded.Mic
-import androidx.compose.material.icons.rounded.Stop
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
@@ -286,18 +280,6 @@ fun VoiceOrbButton(
             )
         }
 
-        val icon = when (voiceState) {
-            VoiceState.LISTENING -> Icons.Rounded.Stop
-            VoiceState.THINKING -> Icons.Rounded.GraphicEq
-            VoiceState.SPEAKING -> Icons.AutoMirrored.Rounded.VolumeUp
-            VoiceState.IDLE -> Icons.Rounded.Mic
-        }
-        Icon(
-            imageVector = icon,
-            contentDescription = stringResource(R.string.cd_voice_orb),
-            tint = MaterialTheme.colorScheme.onPrimary,
-            modifier = Modifier.size(44.dp),
-        )
     }
 }
 
