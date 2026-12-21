@@ -57,8 +57,7 @@ class VaniPlaybackAccessibilityService : AccessibilityService() {
             pendingUntilMs = 0L
         }
 
-        fun isEnabled(service: VaniPlaybackAccessibilityService? = null): Boolean {
-            val context = service ?: return false
+        fun isEnabled(context: android.content.Context): Boolean {
             val expected = "${context.packageName}/${VaniPlaybackAccessibilityService::class.java.name}"
             val enabled = Settings.Secure.getString(
                 context.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES,
