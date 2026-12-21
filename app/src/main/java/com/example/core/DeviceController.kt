@@ -1,9 +1,11 @@
 package com.example.core
 
+import android.Manifest
 import android.app.SearchManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.provider.ContactsContract
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
 import android.media.AudioManager
@@ -14,6 +16,7 @@ import android.provider.AlarmClock
 import android.provider.MediaStore
 import android.provider.Settings
 import android.view.KeyEvent
+import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -304,19 +307,42 @@ class DeviceController(
                 )
             }
             "CALL" -> {
-                val number = parsed.params["number"] ?: ""
+                val suppliedNumber = parsed.params["number"] ?: ""
                 val contact = parsed.params["contact"] ?: "Contact"
-                val launched = openDialer(number)
+                val hasCallPermission = ContextCompat.checkSelfPermission(
+                    context, Manifest.permission.CALL_PHONE,
+                ) == PackageManager.PERMISSION_GRANTED
+                val hasContactsPermission = ContextCompat.checkSelfPermission(
+                    context, Manifest.permission.READ_CONTACTS,
+                ) == PackageManager.PERMISSION_GRANTED
+                val number = suppliedNumber.ifBlank {
+                    if (hasContactsPermission) findContactNumber(contact).orEmpty() else ""
+                }
+                val directCall = number.isNotBlank() && hasCallPermission
+                val callIntent = Intent(
+                    if (directCall) Intent.ACTION_CALL else Intent.ACTION_DIAL,
+                    "tel:${Uri.encode(number)}".toUri(),
+                )
+                val launched = safeStartActivity(callIntent)
+                val status = when {
+                    !launched -> ExecutionStatus.ERROR
+                    directCall -> ExecutionStatus.EXECUTED
+                    number.isBlank() && !hasContactsPermission -> ExecutionStatus.NEEDS_PERMISSION
+                    number.isBlank() -> ExecutionStatus.INFO
+                    else -> ExecutionStatus.NEEDS_PERMISSION
+                }
+                val reply = when {
+                    !launched -> "Phone app open nahi ho paya."
+                    directCall -> "$contact ko call laga rahi hoon."
+                    number.isBlank() && !hasContactsPermission -> "Contact dhoondhne ke liye VANI ko Contacts permission dein."
+                    number.isBlank() -> "$contact ka number Contacts mein nahi mila."
+                    else -> "Number dialer mein khol diya. Bina confirmation call ke liye Phone permission dein."
+                }
                 CommandExecutionResult(
                     parsed = parsed,
-                    replyText = if (launched) {
-                        if (number.isNotBlank()) "$contact ($number) ke liye dialer khol diya."
-                        else "$contact ko call karne ke liye dialer khol diya — number chunein ya Shortcuts mein save karein."
-                    } else {
-                        "Dialer app open nahi ho paya."
-                    },
-                    status = if (launched) ExecutionStatus.EXECUTED else ExecutionStatus.ERROR,
-                    actionTakenLabel = "Dial $contact",
+                    replyText = reply,
+                    status = status,
+                    actionTakenLabel = if (directCall) "Calling $contact" else "Dial $contact",
                     latencyMs = elapsed(),
                 )
             }
@@ -565,14 +591,15 @@ class DeviceController(
                 val q = parsed.params["query"].orEmpty()
                 val ok = playMediaInApp(appKey, q)
                 val niceApp = appKey.replaceFirstChar { it.uppercase() }
+                val helperEnabled = VaniPlaybackAccessibilityService.isEnabled(context)
                 CommandExecutionResult(
                     parsed = parsed,
-                    replyText = if (ok) {
-                        if (q.isNotBlank()) "$niceApp mein \"$q\" play ho raha hai!" else "$niceApp video/media khol diya hai!"
-                    } else {
-                        "$niceApp app nahi mila — YouTube/Browser try kiya."
+                    replyText = when {
+                        !ok -> "Yeh nahi ho paya: $niceApp app ya video link open nahi hua."
+                        helperEnabled -> "$niceApp open ho gaya. Play button dhoondhkar dabane ki koshish ki ja rahi hai, lekin playback confirm nahi hua."
+                        else -> "$niceApp open ho gaya, par video play confirm nahi hua. Automatic Play ke liye Android Accessibility Settings mein VANI Playback Helper enable karein."
                     },
-                    status = if (ok) ExecutionStatus.EXECUTED else ExecutionStatus.INFO,
+                    status = if (ok) ExecutionStatus.INFO else ExecutionStatus.ERROR,
                     actionTakenLabel = "Play • $niceApp",
                     latencyMs = elapsed(),
                 )
@@ -580,10 +607,15 @@ class DeviceController(
             "YOUTUBE_SEARCH" -> {
                 val q = parsed.params["query"].orEmpty()
                 val ok = playMediaInApp("youtube", q)
+                val helperEnabled = VaniPlaybackAccessibilityService.isEnabled(context)
                 CommandExecutionResult(
                     parsed = parsed,
-                    replyText = if (ok) "YouTube par \"$q\" search/play ho raha hai!" else "YouTube open nahi ho paya.",
-                    status = if (ok) ExecutionStatus.EXECUTED else ExecutionStatus.INFO,
+                    replyText = when {
+                        !ok -> "Yeh nahi ho paya: YouTube open nahi hua."
+                        helperEnabled -> "YouTube search khul gaya. Play button dabane ki koshish ki ja rahi hai; playback confirm nahi hua."
+                        else -> "YouTube search khul gaya, lekin video play confirm nahi hua. Automatic Play ke liye Android Accessibility Settings mein VANI Playback Helper enable karein."
+                    },
+                    status = if (ok) ExecutionStatus.INFO else ExecutionStatus.ERROR,
                     actionTakenLabel = "YouTube Play",
                     latencyMs = elapsed(),
                 )
@@ -689,6 +721,13 @@ class DeviceController(
         val target = appKey.lowercase(Locale.ROOT).trim()
         val pkgList = knownPackagesMap[target].orEmpty()
 
+        // Arm the opt-in accessibility helper only for the requested target app.
+        val requestedPackage = pkgList.firstOrNull()
+            ?: if (target == "youtube") "com.google.android.youtube" else null
+        if (requestedPackage != null && VaniPlaybackAccessibilityService.isEnabled(context)) {
+            VaniPlaybackAccessibilityService.requestPlayAttempt(requestedPackage)
+        }
+
         // 1) Local gallery video playback
         if (target == "gallery") {
             val galleryIntent = Intent(Intent.ACTION_VIEW).apply {
@@ -792,6 +831,22 @@ class DeviceController(
             putExtra(AlarmClock.EXTRA_SKIP_UI, false)
         }
         return safeStartActivity(intent)
+    }
+
+    private fun findContactNumber(name: String): String? {
+        val cleanName = name.trim()
+        if (cleanName.isBlank()) return null
+        return runCatching {
+            context.contentResolver.query(
+                ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+                arrayOf(ContactsContract.CommonDataKinds.Phone.NUMBER),
+                "${ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME} LIKE ?",
+                arrayOf("%$cleanName%"),
+                "${ContactsContract.CommonDataKinds.Phone.IS_PRIMARY} DESC",
+            )?.use { cursor ->
+                if (cursor.moveToFirst()) cursor.getString(0)?.trim()?.takeIf { it.isNotBlank() } else null
+            }
+        }.getOrNull()
     }
 
     private fun openDialer(number: String): Boolean {

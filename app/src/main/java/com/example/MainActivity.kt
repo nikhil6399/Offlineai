@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -18,11 +19,25 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
+    private val callPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions(),
+    ) { /* VANI falls back to the dialer if a permission is denied. */ }
+
     private val viewModel: VaniViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        val permissionPrefs = getSharedPreferences("vani_permissions", MODE_PRIVATE)
+        if (!permissionPrefs.getBoolean("call_contacts_requested", false)) {
+            val needed = arrayOf(Manifest.permission.READ_CONTACTS, Manifest.permission.CALL_PHONE)
+                .filter { ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED }
+            if (needed.isNotEmpty()) {
+                permissionPrefs.edit().putBoolean("call_contacts_requested", true).apply()
+                callPermissionLauncher.launch(needed.toTypedArray())
+            }
+        }
 
         if (savedInstanceState == null) {
             val app = application as VaniApplication
