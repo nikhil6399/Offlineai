@@ -4,6 +4,8 @@ plugins {
   alias(libs.plugins.google.devtools.ksp)
 }
 
+val stableDebugKeystorePath = System.getenv("VANI_DEBUG_KEYSTORE_PATH")
+
 android {
   namespace = "com.example"
   compileSdk { version = release(37) { minorApiLevel = 0 } }
@@ -30,7 +32,23 @@ android {
     }
   }
 
+  signingConfigs {
+    if (stableDebugKeystorePath != null) {
+      create("stableDebug") {
+        storeFile = file(stableDebugKeystorePath)
+        storePassword = System.getenv("VANI_DEBUG_STORE_PASSWORD")
+        keyAlias = System.getenv("VANI_DEBUG_KEY_ALIAS") ?: "vani"
+        keyPassword = System.getenv("VANI_DEBUG_KEY_PASSWORD")
+      }
+    }
+  }
+
   buildTypes {
+    debug {
+      if (stableDebugKeystorePath != null) {
+        signingConfig = signingConfigs.getByName("stableDebug")
+      }
+    }
     release {
       isCrunchPngs = false
       isMinifyEnabled = false

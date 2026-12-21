@@ -29,6 +29,25 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4.0.4
 
+      - name: Prepare persistent VANI debug signing key
+        env:
+          VANI_DEBUG_KEYSTORE_BASE64: ${{ secrets.VANI_DEBUG_KEYSTORE_BASE64 }}
+          VANI_DEBUG_STORE_PASSWORD: ${{ secrets.VANI_DEBUG_STORE_PASSWORD }}
+          VANI_DEBUG_KEY_PASSWORD: ${{ secrets.VANI_DEBUG_KEY_PASSWORD }}
+          VANI_DEBUG_KEY_ALIAS: ${{ secrets.VANI_DEBUG_KEY_ALIAS }}
+        run: |
+          if [ -n "$VANI_DEBUG_KEYSTORE_BASE64" ]; then
+            KEYSTORE_PATH="$RUNNER_TEMP/vani-debug-signing.jks"
+            echo "$VANI_DEBUG_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+            echo "VANI_DEBUG_KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
+            echo "VANI_DEBUG_STORE_PASSWORD=$VANI_DEBUG_STORE_PASSWORD" >> "$GITHUB_ENV"
+            echo "VANI_DEBUG_KEY_PASSWORD=$VANI_DEBUG_KEY_PASSWORD" >> "$GITHUB_ENV"
+            echo "VANI_DEBUG_KEY_ALIAS=${VANI_DEBUG_KEY_ALIAS:-vani}" >> "$GITHUB_ENV"
+            echo "Persistent VANI debug signing key configured."
+          else
+            echo "No persistent signing secret configured; using temporary default debug signing."
+          fi
+
       - name: Build debug APK and run unit tests
         run: ./gradlew --no-daemon :app:assembleDebug :app:testDebugUnitTest
 
