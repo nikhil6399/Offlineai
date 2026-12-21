@@ -20,12 +20,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.GraphicEq
-import androidx.compose.material.icons.rounded.Mic
-import androidx.compose.material.icons.rounded.Stop
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
@@ -106,18 +100,12 @@ fun VoiceOrbButton(
         label = "orb_rms",
     )
 
-    val coreColor = when (voiceState) {
-        VoiceState.LISTENING -> secondary
-        VoiceState.THINKING -> primary
-        VoiceState.SPEAKING -> primary
-        VoiceState.IDLE -> primary
-    }
-    val secondaryRing = when (voiceState) {
-        VoiceState.LISTENING -> primary
-        VoiceState.SPEAKING -> secondary
-        VoiceState.THINKING -> tertiary
-        VoiceState.IDLE -> secondary
-    }
+    // A dark, glossy center keeps the orb close to the supplied galaxy reference.
+    // Voice state is communicated by the animated neon rings and the functional center icon.
+    val coreColor = Color(0xFF10091C)
+    val secondaryRing = Color(0xFFCB5CFF)
+    val galaxyPink = Color(0xFFFF55C8)
+    val galaxyBlue = Color(0xFF6A6BFF)
 
     Box(
         contentAlignment = Alignment.Center,
@@ -137,24 +125,50 @@ fun VoiceOrbButton(
             val center = Offset(size.width / 2f, size.height / 2f)
             val maxRadius = size.minDimension / 2f
 
-            // Ambient radial halo
+            // Deep-space halo and luminous pink / violet galaxy cloud
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(
-                        coreColor.copy(alpha = 0.24f + animatedRms * 0.2f),
-                        secondaryRing.copy(alpha = 0.08f),
+                        galaxyPink.copy(alpha = 0.24f + animatedRms * 0.18f),
+                        secondaryRing.copy(alpha = 0.16f),
+                        galaxyBlue.copy(alpha = 0.10f),
                         Color.Transparent,
                     ),
                     center = center,
-                    radius = maxRadius,
+                    radius = maxRadius * 1.02f,
                 ),
                 radius = maxRadius,
                 center = center,
             )
+            // Layered rotating nebula arcs create a soft spiral-galaxy motion.
+            rotate(degrees = rotation * 0.42f, pivot = center) {
+                for (i in 0 until 4) {
+                    val inset = i * maxRadius * 0.075f
+                    val r = maxRadius * 0.78f - inset
+                    drawArc(
+                        brush = Brush.sweepGradient(
+                            colors = listOf(
+                                Color.Transparent,
+                                galaxyBlue.copy(alpha = 0.12f + pulse * 0.08f),
+                                galaxyPink.copy(alpha = 0.48f),
+                                secondaryRing.copy(alpha = 0.30f),
+                                Color.Transparent,
+                            ),
+                            center = center,
+                        ),
+                        startAngle = 18f + i * 37f,
+                        sweepAngle = 218f,
+                        useCenter = false,
+                        topLeft = Offset(center.x - r, center.y - r),
+                        size = Size(r * 2f, r * 2f),
+                        style = Stroke(width = (8f - i).dp.toPx()),
+                    )
+                }
+            }
 
             // Bright neon acoustic halo ring
-            val neonCyan = Color(0xFF35E8FF)
-            val neonViolet = Color(0xFFB388FF)
+            val neonCyan = Color(0xFFB45CFF)
+            val neonViolet = Color(0xFFFF69D2)
             val activeGlow = if (voiceState == VoiceState.IDLE) 0.48f else 0.96f
             drawCircle(
                 color = neonCyan.copy(alpha = activeGlow * (0.55f + pulse * 0.35f)),
@@ -234,13 +248,14 @@ fun VoiceOrbButton(
                 )
             }
 
-            // Core glowing disc
-            val coreRadius = maxRadius * (0.44f + animatedRms * 0.06f)
+            // Glossy near-black central button, without any AI lettering.
+            val coreRadius = maxRadius * (0.47f + animatedRms * 0.035f)
             drawCircle(
                 brush = Brush.linearGradient(
                     colors = listOf(
-                        surfaceHigh,
-                        coreColor.copy(alpha = 0.35f),
+                        Color(0xFF282033),
+                        Color(0xFF090711),
+                        Color(0xFF160B20),
                     ),
                     start = Offset(center.x - coreRadius, center.y - coreRadius),
                     end = Offset(center.x + coreRadius, center.y + coreRadius),
@@ -249,31 +264,22 @@ fun VoiceOrbButton(
                 center = center,
             )
             drawCircle(
+                color = galaxyPink.copy(alpha = 0.26f + pulse * 0.10f),
+                radius = coreRadius,
+                center = center,
+                style = Stroke(width = 2.2.dp.toPx()),
+            )
+            drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(
-                        coreColor.copy(alpha = 0.92f),
-                        secondaryRing.copy(alpha = 0.78f),
-                    ),
-                    center = Offset(center.x - coreRadius * 0.25f, center.y - coreRadius * 0.25f),
-                    radius = coreRadius * 1.4f,
+                    colors = listOf(Color.White.copy(alpha = 0.13f), Color.Transparent),
+                    center = Offset(center.x - coreRadius * 0.35f, center.y - coreRadius * 0.42f),
+                    radius = coreRadius * 0.95f,
                 ),
-                radius = coreRadius * 0.82f,
+                radius = coreRadius * 0.98f,
                 center = center,
             )
         }
 
-        val icon = when (voiceState) {
-            VoiceState.LISTENING -> Icons.Rounded.Stop
-            VoiceState.THINKING -> Icons.Rounded.GraphicEq
-            VoiceState.SPEAKING -> Icons.AutoMirrored.Rounded.VolumeUp
-            VoiceState.IDLE -> Icons.Rounded.Mic
-        }
-        Icon(
-            imageVector = icon,
-            contentDescription = stringResource(R.string.cd_voice_orb),
-            tint = MaterialTheme.colorScheme.onPrimary,
-            modifier = Modifier.size(44.dp),
-        )
     }
 }
 
