@@ -591,14 +591,15 @@ class DeviceController(
                 val q = parsed.params["query"].orEmpty()
                 val ok = playMediaInApp(appKey, q)
                 val niceApp = appKey.replaceFirstChar { it.uppercase() }
+                val helperEnabled = VaniPlaybackAccessibilityService.isEnabled(context)
                 CommandExecutionResult(
                     parsed = parsed,
-                    replyText = if (ok) {
-                        if (q.isNotBlank()) "$niceApp mein \"$q\" play ho raha hai!" else "$niceApp video/media khol diya hai!"
-                    } else {
-                        "$niceApp app nahi mila — YouTube/Browser try kiya."
+                    replyText = when {
+                        !ok -> "Yeh nahi ho paya: $niceApp app ya video link open nahi hua."
+                        helperEnabled -> "$niceApp open ho gaya. Play button dhoondhkar dabane ki koshish ki ja rahi hai, lekin playback confirm nahi hua."
+                        else -> "$niceApp open ho gaya, par video play confirm nahi hua. Automatic Play ke liye Android Accessibility Settings mein VANI Playback Helper enable karein."
                     },
-                    status = if (ok) ExecutionStatus.EXECUTED else ExecutionStatus.INFO,
+                    status = if (ok) ExecutionStatus.INFO else ExecutionStatus.ERROR,
                     actionTakenLabel = "Play • $niceApp",
                     latencyMs = elapsed(),
                 )
@@ -606,10 +607,15 @@ class DeviceController(
             "YOUTUBE_SEARCH" -> {
                 val q = parsed.params["query"].orEmpty()
                 val ok = playMediaInApp("youtube", q)
+                val helperEnabled = VaniPlaybackAccessibilityService.isEnabled(context)
                 CommandExecutionResult(
                     parsed = parsed,
-                    replyText = if (ok) "YouTube par \"$q\" search/play ho raha hai!" else "YouTube open nahi ho paya.",
-                    status = if (ok) ExecutionStatus.EXECUTED else ExecutionStatus.INFO,
+                    replyText = when {
+                        !ok -> "Yeh nahi ho paya: YouTube open nahi hua."
+                        helperEnabled -> "YouTube search khul gaya. Play button dabane ki koshish ki ja rahi hai; playback confirm nahi hua."
+                        else -> "YouTube search khul gaya, lekin video play confirm nahi hua. Automatic Play ke liye Android Accessibility Settings mein VANI Playback Helper enable karein."
+                    },
+                    status = if (ok) ExecutionStatus.INFO else ExecutionStatus.ERROR,
                     actionTakenLabel = "YouTube Play",
                     latencyMs = elapsed(),
                 )
@@ -714,6 +720,13 @@ class DeviceController(
     private fun playMediaInApp(appKey: String, query: String): Boolean {
         val target = appKey.lowercase(Locale.ROOT).trim()
         val pkgList = knownPackagesMap[target].orEmpty()
+
+        // Arm the opt-in accessibility helper only for the requested target app.
+        val requestedPackage = pkgList.firstOrNull()
+            ?: if (target == "youtube") "com.google.android.youtube" else null
+        if (requestedPackage != null && VaniPlaybackAccessibilityService.isEnabled(context)) {
+            VaniPlaybackAccessibilityService.requestPlayAttempt(requestedPackage)
+        }
 
         // 1) Local gallery video playback
         if (target == "gallery") {
