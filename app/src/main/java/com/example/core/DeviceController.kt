@@ -1,9 +1,11 @@
 package com.example.core
 
+import android.Manifest
 import android.app.SearchManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.provider.ContactsContract
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
 import android.media.AudioManager
@@ -14,6 +16,7 @@ import android.provider.AlarmClock
 import android.provider.MediaStore
 import android.provider.Settings
 import android.view.KeyEvent
+import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -304,19 +307,42 @@ class DeviceController(
                 )
             }
             "CALL" -> {
-                val number = parsed.params["number"] ?: ""
+                val suppliedNumber = parsed.params["number"] ?: ""
                 val contact = parsed.params["contact"] ?: "Contact"
-                val launched = openDialer(number)
+                val hasCallPermission = ContextCompat.checkSelfPermission(
+                    context, Manifest.permission.CALL_PHONE,
+                ) == PackageManager.PERMISSION_GRANTED
+                val hasContactsPermission = ContextCompat.checkSelfPermission(
+                    context, Manifest.permission.READ_CONTACTS,
+                ) == PackageManager.PERMISSION_GRANTED
+                val number = suppliedNumber.ifBlank {
+                    if (hasContactsPermission) findContactNumber(contact).orEmpty() else ""
+                }
+                val directCall = number.isNotBlank() && hasCallPermission
+                val callIntent = Intent(
+                    if (directCall) Intent.ACTION_CALL else Intent.ACTION_DIAL,
+                    "tel:${Uri.encode(number)}".toUri(),
+                )
+                val launched = safeStartActivity(callIntent)
+                val status = when {
+                    !launched -> ExecutionStatus.ERROR
+                    directCall -> ExecutionStatus.EXECUTED
+                    number.isBlank() && !hasContactsPermission -> ExecutionStatus.NEEDS_PERMISSION
+                    number.isBlank() -> ExecutionStatus.INFO
+                    else -> ExecutionStatus.NEEDS_PERMISSION
+                }
+                val reply = when {
+                    !launched -> "Phone app open nahi ho paya."
+                    directCall -> "$contact ko call laga rahi hoon."
+                    number.isBlank() && !hasContactsPermission -> "Contact dhoondhne ke liye VANI ko Contacts permission dein."
+                    number.isBlank() -> "$contact ka number Contacts mein nahi mila."
+                    else -> "Number dialer mein khol diya. Bina confirmation call ke liye Phone permission dein."
+                }
                 CommandExecutionResult(
                     parsed = parsed,
-                    replyText = if (launched) {
-                        if (number.isNotBlank()) "$contact ($number) ke liye dialer khol diya."
-                        else "$contact ko call karne ke liye dialer khol diya — number chunein ya Shortcuts mein save karein."
-                    } else {
-                        "Dialer app open nahi ho paya."
-                    },
-                    status = if (launched) ExecutionStatus.EXECUTED else ExecutionStatus.ERROR,
-                    actionTakenLabel = "Dial $contact",
+                    replyText = reply,
+                    status = status,
+                    actionTakenLabel = if (directCall) "Calling $contact" else "Dial $contact",
                     latencyMs = elapsed(),
                 )
             }
@@ -792,6 +818,22 @@ class DeviceController(
             putExtra(AlarmClock.EXTRA_SKIP_UI, false)
         }
         return safeStartActivity(intent)
+    }
+
+    private fun findContactNumber(name: String): String? {
+        val cleanName = name.trim()
+        if (cleanName.isBlank()) return null
+        return runCatching {
+            context.contentResolver.query(
+                ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+                arrayOf(ContactsContract.CommonDataKinds.Phone.NUMBER),
+                "${ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME} LIKE ?",
+                arrayOf("%$cleanName%"),
+                "${ContactsContract.CommonDataKinds.Phone.IS_PRIMARY} DESC",
+            )?.use { cursor ->
+                if (cursor.moveToFirst()) cursor.getString(0)?.trim()?.takeIf { it.isNotBlank() } else null
+            }
+        }.getOrNull()
     }
 
     private fun openDialer(number: String): Boolean {
